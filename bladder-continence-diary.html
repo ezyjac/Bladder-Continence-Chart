@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30-Day Bladder Continence Diary</title>
+<style>
+  :root{
+    --bg:#F3F7F7;
+    --card:#FFFFFF;
+    --ink:#1F3A3D;
+    --ink-soft:#4C6367;
+    --line:#DCE7E6;
+    --teal:#2F6F6B;
+    --teal-dark:#1F4E4B;
+    --teal-light:#E4F1EF;
+    --focus:#0B6E99;
+
+    --fluid-bg:#E3F2FD; --fluid-ink:#0D47A1; --fluid-line:#90CAF9;
+    --urine-bg:#FFF8E1; --urine-ink:#8D6E00; --urine-line:#F5D66B;
+    --leak-bg:#FDE7EE; --leak-ink:#9E1B4D; --leak-line:#F3A9C4;
+    --urgent-bg:#FFF0E0; --urgent-ink:#9A4A00; --urgent-line:#F3BE8C;
+    --med-bg:#E7F5E9; --med-ink:#1E6B2E; --med-line:#A7D9AF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    padding-bottom:60px;
+  }
+  a{color:var(--teal-dark);}
+  button, select, input, textarea{ font-family:inherit; font-size:16px; }
+  h1,h2,h3,h4{ font-family:inherit; margin:0 0 8px 0; color:var(--teal-dark); }
+  .container{ max-width:1100px; margin:0 auto; padding:0 16px; }
+
+  /* Header */
+  header.app-header{
+    background:linear-gradient(135deg,var(--teal-dark),var(--teal));
+    color:#fff; padding:22px 16px 18px;
+  }
+  header.app-header h1{ color:#fff; font-size:1.5rem; }
+  header.app-header p{ margin:4px 0 0; color:#DCEFEC; font-size:0.92rem; max-width:720px;}
+  .disclaimer{
+    background:#FFF7E6; border:1px solid #F0D896; color:#6b4e00;
+    padding:10px 14px; border-radius:10px; font-size:0.85rem; margin-top:12px;
+  }
+
+  /* Tabs */
+  nav.tabs{
+    display:flex; gap:6px; overflow-x:auto; background:var(--card);
+    border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30;
+    padding:6px 10px;
+  }
+  nav.tabs button{
+    border:none; background:transparent; padding:12px 16px; border-radius:10px 10px 0 0;
+    font-weight:600; color:var(--ink-soft); cursor:pointer; white-space:nowrap;
+  }
+  nav.tabs button.active{ background:var(--teal-light); color:var(--teal-dark); }
+  nav.tabs button:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible{
+    outline:3px solid var(--focus); outline-offset:2px;
+  }
+
+  main{ padding-top:18px; }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:18px; margin-bottom:18px; box-shadow:0 1px 2px rgba(31,58,61,0.04);
+  }
+  .card h2{ font-size:1.1rem; }
+  .row{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  .field{ display:flex; flex-direction:column; gap:4px; min-width:150px; }
+  .field label{ font-size:0.85rem; font-weight:600; color:var(--ink-soft); }
+  .field .hint{ font-size:0.75rem; color:#7a8f92; font-weight:400; }
+  input[type=text], input[type=number], input[type=date], select, textarea{
+    padding:10px 12px; border:1.5px solid var(--line); border-radius:8px; background:#fff; color:var(--ink);
+    min-height:44px;
+  }
+  textarea{ min-height:60px; resize:vertical; }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    border:none; border-radius:10px; padding:12px 18px; font-weight:700; cursor:pointer;
+    min-height:46px; font-size:0.95rem;
+  }
+  .btn-primary{ background:var(--teal); color:#fff; }
+  .btn-primary:hover{ background:var(--teal-dark); }
+  .btn-secondary{ background:var(--teal-light); color:var(--teal-dark); }
+  .btn-outline{ background:#fff; color:var(--teal-dark); border:1.5px solid var(--teal); }
+  .btn-danger{ background:#fff; color:#B4233A; border:1.5px solid #E39CAB; }
+  .btn-danger.solid{ background:#B4233A; color:#fff; border:none; }
+  .btn-sm{ padding:8px 12px; min-height:36px; font-size:0.85rem; border-radius:8px; }
+  .btn:disabled{ opacity:0.5; cursor:not-allowed; }
+
+  .quick-actions{ display:flex; flex-wrap:wrap; gap:10px; margin:14px 0; }
+  .quick-actions button{ flex:1 1 160px; }
+  .quick-actions .fluid{ background:var(--fluid-bg); color:var(--fluid-ink); }
+  .quick-actions .urine{ background:var(--urine-bg); color:var(--urine-ink); }
+  .quick-actions .leak{ background:var(--leak-bg); color:var(--leak-ink); }
+  .quick-actions .med{ background:var(--med-bg); color:var(--med-ink); }
+
+  .day-nav{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .day-nav .day-title{ text-align:center; }
+  .day-nav .day-title .big{ font-size:1.3rem; font-weight:800; color:var(--teal-dark); }
+  .day-nav .day-title .small{ font-size:0.85rem; color:var(--ink-soft); }
+
+  table.diary{ width:100%; border-collapse:collapse; font-size:0.88rem; }
+  table.diary th, table.diary td{ padding:9px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top;}
+  table.diary th{ color:var(--ink-soft); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.03em; }
+  .tag{ display:inline-block; padding:3px 8px; border-radius:20px; font-size:0.72rem; font-weight:700; margin-right:4px;}
+  .tag.fluid{ background:var(--fluid-bg); color:var(--fluid-ink); border:1px solid var(--fluid-line); }
+  .tag.urine{ background:var(--urine-bg); color:var(--urine-ink); border:1px solid var(--urine-line); }
+  .tag.leak{ background:var(--leak-bg); color:var(--leak-ink); border:1px solid var(--leak-line); }
+  .tag.urgent{ background:var(--urgent-bg); color:var(--urgent-ink); border:1px solid var(--urgent-line); }
+  .tag.med{ background:var(--med-bg); color:var(--med-ink); border:1px solid var(--med-line); }
+  tr.row-fluid{ background:var(--fluid-bg); }
+  tr.row-bladder{ background:var(--urine-bg); }
+  tr.row-bladder.has-leak{ background:var(--leak-bg); }
+  tr.row-bladder.has-urgent-only{ background:var(--urgent-bg); }
+  tr.row-medication{ background:var(--med-bg); }
+  .code-pill{ display:inline-block; padding:2px 7px; border-radius:6px; font-weight:800; font-size:0.72rem; margin-right:3px; background:#fff; border:1px solid var(--line);}
+  .empty-state{ padding:30px 10px; text-align:center; color:var(--ink-soft); }
+  .icon{ font-size:1rem; margin-right:4px; }
+
+  .summary-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; }
+  .stat{ background:var(--teal-light); border-radius:10px; padding:10px 12px; }
+  .stat .val{ font-size:1.25rem; font-weight:800; color:var(--teal-dark); }
+  .stat .lbl{ font-size:0.75rem; color:var(--ink-soft); }
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(17,35,37,0.5); display:flex; align-items:flex-start;
+    justify-content:center; padding:20px; overflow-y:auto; z-index:100;
+  }
+  .modal{
+    background:#fff; border-radius:16px; padding:22px; max-width:600px; width:100%;
+    margin:20px 0 40px;
+  }
+  .modal h2{ font-size:1.2rem; }
+  .modal-close{ float:right; background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--ink-soft); }
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .form-grid .full{ grid-column:1/-1; }
+  @media (max-width:560px){ .form-grid{ grid-template-columns:1fr; } }
+  .checkbox-group{ display:flex; flex-wrap:wrap; gap:10px; }
+  .checkbox-group label{
+    display:flex; align-items:center; gap:6px; border:1.5px solid var(--line); border-radius:10px;
+    padding:8px 12px; font-size:0.88rem; cursor:pointer; background:#FAFDFD;
+  }
+  .checkbox-group input{ width:18px; height:18px; }
+  .conditional-block{ border-left:4px solid var(--teal); background:var(--teal-light); border-radius:8px; padding:10px 12px; margin-top:6px; }
+  .modal-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:18px; flex-wrap:wrap; }
+  .error-text{ color:#B4233A; font-size:0.82rem; margin-top:4px; }
+  .required::after{ content:" *"; color:#B4233A; }
+
+  /* Dashboard */
+  .chart-card canvas{ width:100%; height:180px; display:block; }
+  .legend{ display:flex; gap:14px; flex-wrap:wrap; font-size:0.8rem; color:var(--ink-soft); margin-top:6px;}
+  .legend span{ display:inline-flex; align-items:center; gap:5px; }
+  .swatch{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+
+  .print-only{ display:none; }
+  @media print{
+    nav.tabs, .quick-actions, .btn, .day-nav .nav-btn, .no-print{ display:none !important; }
+    .print-only{ display:block; }
+    body{ background:#fff; padding:0; }
+    .card{ box-shadow:none; border:1px solid #999; }
+  }
+
+  footer.app-footer{ text-align:center; color:var(--ink-soft); font-size:0.78rem; padding:20px; }
+  .banner-note{ background:#EAF6F4; border:1px solid #BFE3DD; color:var(--teal-dark); padding:10px 14px; border-radius:10px; font-size:0.85rem; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="container">
+    <h1>🩺 30-Day Bladder Continence Diary</h1>
+    <p>Track fluid intake, urination, urgency, leakage, pad use and medication over a 30-day period — organised for you and easy to share with your doctor, continence nurse or pelvic-floor therapist.</p>
+    <div class="disclaimer">This app is a personal tracking tool only. It is <strong>not a substitute for professional medical advice, diagnosis or treatment.</strong> Please discuss your diary with your doctor or continence nurse.</div>
+  </div>
+</header>
+
+<nav class="tabs container" id="tabs">
+  <button data-tab="diary" class="active">📔 Daily Diary</button>
+  <button data-tab="dashboard">📊 30-Day Dashboard</button>
+  <button data-tab="export">🖨️ Export &amp; Print</button>
+  <button data-tab="settings">⚙️ Setup &amp; Data</button>
+</nav>
+
+<main class="container">
+
+  <!-- DIARY TAB -->
+  <section id="view-diary">
+
+    <div class="card day-nav">
+      <button class="btn btn-outline nav-btn" id="prevDay">← Previous Day</button>
+      <div class="day-title">
+        <div class="big" id="dayTitleBig">Day 1 of 30</div>
+        <div class="small" id="dayTitleSmall">—</div>
+      </div>
+      <div class="row" style="gap:8px;">
+        <input type="date" id="dayPicker" aria-label="Jump to date">
+        <button class="btn btn-outline nav-btn" id="nextDay">Next Day →</button>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <button class="btn fluid" id="addFluidBtn">💧 Add Drink</button>
+      <button class="btn urine" id="addUrineBtn">🚻 Add Urination</button>
+      <button class="btn leak" id="addLeakBtn">⚠️ Add Leakage / Urgency Event</button>
+      <button class="btn med" id="addMedBtn">💊 Add Medication</button>
+    </div>
+
+    <div class="card">
+      <h2>Events for this day</h2>
+      <div style="overflow-x:auto;">
+        <table class="diary" id="diaryTable">
+          <thead>
+            <tr>
+              <th>Time</th><th>Event</th><th>Fluid</th><th>Amount</th><th>Urine vol.</th>
+              <th>Codes</th><th>Medication</th><th>Notes</th><th class="no-print">Edit</th><th class="no-print">Delete</th>
+            </tr>
+          </thead>
+          <tbody id="diaryTbody"></tbody>
+        </table>
+        <div class="empty-state" id="diaryEmpty" style="display:none;">No entries yet for this day. Use the buttons above to add your first entry.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Daily summary</h2>
+      <div class="summary-grid" id="dailySummary"></div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD TAB -->
+  <section id="view-dashboard" style="display:none;">
+    <div class="card">
+      <h2>30-Day Overview</h2>
+      <div class="row" style="margin-bottom:6px;">
+        <div class="field">
+          <label for="filterEventType">Filter charts by event type</label>
+          <select id="filterEventType">
+            <option value="all">All events</option>
+            <option value="fluid">Fluid intake only</option>
+            <option value="urine">Urination / urine output only</option>
+            <option value="leak">Leakage incidents only</option>
+            <option value="urgent">Urgency incidents only</option>
+            <option value="med">Medication only</option>
+          </select>
+        </div>
+      </div>
+      <div class="summary-grid" id="thirtyDaySummary"></div>
+    </div>
+
+    <div class="card chart-card">
+      <h3>Daily total fluid intake (ml)</h3>
+      <canvas id="chartFluid"></canvas>
+    </div>
+    <div class="card chart-card">
+      <h3>Daily total urine output (ml)</h3>
+      <canvas id="chartUrine"></canvas>
+    </div>
+    <div class="card chart-card">
+      <h3>Daily urination events (day vs night)</h3>
+      <canvas id="chartFrequency"></canvas>
+      <div class="legend"><span><span class="swatch" style="background:#F5D66B"></span>Daytime</span><span><span class="swatch" style="background:#8D6E00"></span>Night-time</span></div>
+    </div>
+    <div class="card chart-card">
+      <h3>Daily leakage &amp; urgency incidents</h3>
+      <canvas id="chartLeakUrgent"></canvas>
+      <div class="legend"><span><span class="swatch" style="background:#C2185B"></span>Leakage</span><span><span class="swatch" style="background:#EF6C00"></span>Urgency</span></div>
+    </div>
+    <div class="card chart-card">
+      <h3>Daily pad changes</h3>
+      <canvas id="chartPad"></canvas>
+    </div>
+    <div class="card chart-card">
+      <h3>Daily medication doses</h3>
+      <canvas id="chartMed"></canvas>
+    </div>
+  </section>
+
+  <!-- EXPORT TAB -->
+  <section id="view-export" style="display:none;">
+    <div class="card">
+      <h2>Export data</h2>
+      <p>Export your diary as a spreadsheet (CSV, opens in Excel) for your own records, or generate a clean printable report to bring to a medical appointment.</p>
+      <div class="row">
+        <button class="btn btn-primary" id="exportCsvAll">⬇️ Export all 30 days (CSV)</button>
+        <button class="btn btn-secondary" id="exportCsvDay">⬇️ Export current day only (CSV)</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Printable clinical report</h2>
+      <p>Creates a clean report with daily tables, daily &amp; 30-day summaries, and the code key (P / W / U), ready to print or save as PDF.</p>
+      <div class="row">
+        <button class="btn btn-primary" id="printReportBtn">🖨️ Open printable report</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS TAB -->
+  <section id="view-settings" style="display:none;">
+    <div class="card">
+      <h2>Diary setup</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label class="required" for="setStartDate">Start date (Day 1)</label>
+          <input type="date" id="setStartDate">
+          <span class="hint">Diary automatically runs for 30 consecutive days from this date. Times use Singapore date/time.</span>
+        </div>
+        <div class="field">
+          <label for="setBedtime">Usual bedtime</label>
+          <select id="setBedtime"></select>
+          <span class="hint">Used to work out day vs night urination.</span>
+        </div>
+        <div class="field">
+          <label for="setWaketime">Usual waking time</label>
+          <select id="setWaketime"></select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px;">
+        <button class="btn btn-primary" id="saveSettingsBtn">Save setup</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Saved medication list</h2>
+      <p class="hint">Add medicines you take often so you can pick them quickly when logging a dose.</p>
+      <div class="row">
+        <input type="text" id="newMedName" placeholder="e.g. Oxybutynin 5mg" style="min-width:220px;">
+        <button class="btn btn-secondary btn-sm" id="addMedListBtn">+ Add to list</button>
+      </div>
+      <div class="row" id="medListChips" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Sample data</h2>
+      <p class="hint">Load one example day of entries to see how the diary works, or remove all sample entries at any time.</p>
+      <div class="row">
+        <button class="btn btn-secondary" id="loadSampleBtn">Load sample day</button>
+        <button class="btn btn-outline" id="removeSampleBtn">Remove sample data</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Backup &amp; restore</h2>
+      <p class="hint">Your data is stored only in this browser, on this device — nothing is sent to a server. Back it up regularly as a JSON file in case the browser storage is cleared.</p>
+      <div class="row">
+        <button class="btn btn-secondary" id="backupBtn">⬇️ Download backup (JSON)</button>
+        <label class="btn btn-outline" style="cursor:pointer;">📤 Restore from backup
+          <input type="file" id="restoreInput" accept="application/json" style="display:none;">
+        </label>
+      </div>
+      <div class="banner-note" style="margin-top:12px;">
+        Note: if you're viewing this app inside a chat preview window, browser storage may not be available. For reliable day-to-day tracking, download this HTML file and open it directly in your phone or computer's web browser (double-click the file, or open it via "File → Open"). Your entries will then be saved automatically between visits.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Clear all data</h2>
+      <p class="hint">This permanently deletes every entry, every day, and cannot be undone. Consider downloading a backup first.</p>
+      <button class="btn btn-danger" id="clearAllBtn">🗑️ Clear all data</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app-footer">30-Day Bladder Continence Diary — your data stays on this device only.</footer>
+
+<!-- Modal root -->
+<div id="modalRoot"></div>
+
+<!-- PRINT REPORT (hidden, filled on demand) -->
+<div id="printReport" class="print-only"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================ CONSTANTS ============================ */
+const STORAGE_KEY = "bladderDiaryState_v1";
+
+const FLUID_TYPES = ["Water","Coffee","Tea","Milk","Juice","Latte","Milo","Hot chocolate","Soup","Soft drink","Alcohol","Other"];
+const FLUID_AMOUNTS = [50,100,150,200,250,300,350,400,450,500];
+const URINE_VOLUMES = [
+  {v:"50", label:"50 ml"}, {v:"100", label:"100 ml"}, {v:"150", label:"150 ml"},
+  {v:"200", label:"200 ml"}, {v:"250", label:"250 ml"}, {v:"300", label:"300 ml"},
+  {v:"gt300", label:"More than 300 ml"}, {v:"notmeasured", label:"Not measured"}
+];
+const CODES = [
+  {v:"P", label:"P — Pad was in use"},
+  {v:"W", label:"W — Wetness or urinary incontinence / leakage occurred"},
+  {v:"U", label:"U — Strong sensation of urinary urgency"}
+];
+const LEAK_AMOUNTS = ["Drops","Small","Moderate","Large","Complete bladder emptying"];
+const LEAK_ACTIVITIES = ["On the way to the toilet","Coughing","Sneezing","Laughing","Exercising","Lifting","Sleeping","Unable to reach the toilet in time","Other"];
+const URGENCY_RATINGS = [
+  {v:"1", label:"1 — Mild"}, {v:"2", label:"2 — Moderate"}, {v:"3", label:"3 — Strong"},
+  {v:"4", label:"4 — Very strong"}, {v:"5", label:"5 — Unable to delay"}
+];
+const URGENCY_DELAYS = ["Less than 1 minute","1–5 minutes","6–10 minutes","11–15 minutes","More than 15 minutes"];
+const MED_UNITS = ["mg","ml","tablet","capsule","IU","patch","other"];
+
+/* ============================ STATE ============================ */
+let state = null;
+
+function defaultState(){
+  const today = todaySG();
+  return {
+    startDate: today,
+    bedtime: "22:00",
+    wakeTime: "07:00",
+    medList: [],
+    entries: [] // {id, kind: fluid|bladder|medication, date, time, ...fields, sample:bool}
+  };
+}
+
+function todaySG(){
+  // Singapore is UTC+8, no DST
+  const now = new Date();
+  const utcMs = now.getTime() + now.getTimezoneOffset()*60000;
+  const sg = new Date(utcMs + 8*3600000);
+  return sg.toISOString().slice(0,10);
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.entries){ return parsed; }
+    }
+  }catch(e){ console.warn("Could not load saved data:", e); }
+  return defaultState();
+}
+
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.warn("Could not save data (storage may be unavailable in this preview):", e); }
+}
+
+/* ============================ TIME HELPERS ============================ */
+function buildTimeSlots(){
+  // returns [{value:"00:00", label:"12:00 AM"}, ... 15 min steps]
+  const slots = [];
+  for(let h=0; h<24; h++){
+    for(let m=0; m<60; m+=15){
+      const value = String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+      let hour12 = h % 12; if(hour12===0) hour12 = 12;
+      const ampm = h < 12 ? "AM" : "PM";
+      const label = hour12+":"+String(m).padStart(2,"0")+" "+ampm;
+      slots.push({value, label});
+    }
+  }
+  return slots;
+}
+const TIME_SLOTS = buildTimeSlots();
+
+function nearestQuarterHour(){
+  const now = new Date();
+  const utcMs = now.getTime() + now.getTimezoneOffset()*60000;
+  const sg = new Date(utcMs + 8*3600000);
+  let h = sg.getUTCHours(), m = sg.getUTCMinutes();
+  m = Math.round(m/15)*15;
+  if(m===60){ m=0; h=(h+1)%24; }
+  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+}
+
+function timeLabel(value){
+  const f = TIME_SLOTS.find(s=>s.value===value);
+  return f ? f.label : value;
+}
+
+function fillTimeSelect(sel, selected){
+  sel.innerHTML = TIME_SLOTS.map(s=>`<option value="${s.value}" ${s.value===selected?"selected":""}>${s.label}</option>`).join("");
+}
+
+function addDays(dateStr, n){
+  const d = new Date(dateStr+"T00:00:00");
+  d.setDate(d.getDate()+n);
+  return d.toISOString().slice(0,10);
+}
+function dayIndexOf(dateStr){
+  const start = new Date(state.startDate+"T00:00:00");
+  const d = new Date(dateStr+"T00:00:00");
+  const diff = Math.round((d-start)/86400000);
+  return diff+1; // 1-based
+}
+function dateForDayIndex(idx){ return addDays(state.startDate, idx-1); }
+function isWithinRange(dateStr){
+  const idx = dayIndexOf(dateStr);
+  return idx>=1 && idx<=30;
+}
+function formatDateNice(dateStr){
+  const d = new Date(dateStr+"T00:00:00");
+  return d.toLocaleDateString("en-SG",{weekday:"long", year:"numeric", month:"long", day:"numeric"});
+}
+
+/* ============================ NAVIGATION STATE ============================ */
+let currentDate = null; // yyyy-mm-dd
+let activeTab = "diary";
+
+/* ============================ INIT ============================ */
+document.addEventListener("DOMContentLoaded", init);
+
+function init(){
+  state = loadState();
+  currentDate = state.startDate;
+  fillTimeSelect(document.getElementById("setBedtime"), state.bedtime);
+  fillTimeSelect(document.getElementById("setWaketime"), state.wakeTime);
+  document.getElementById("setStartDate").value = state.startDate;
+
+  wireTabs();
+  wireDayNav();
+  wireQuickActions();
+  wireSettings();
+  wireExport();
+
+  renderAll();
+}
+
+function wireTabs(){
+  document.querySelectorAll("nav.tabs button").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("active", b===btn));
+      ["diary","dashboard","export","settings"].forEach(t=>{
+        document.getElementById("view-"+t).style.display = (t===activeTab)?"block":"none";
+      });
+      if(activeTab==="dashboard") renderDashboard();
+    });
+  });
+}
+
+function wireDayNav(){
+  document.getElementById("prevDay").addEventListener("click", ()=>{
+    const idx = dayIndexOf(currentDate);
+    if(idx>1){ currentDate = addDays(currentDate,-1); renderDiary(); }
+  });
+  document.getElementById("nextDay").addEventListener("click", ()=>{
+    const idx = dayIndexOf(currentDate);
+    if(idx<30){ currentDate = addDays(currentDate,1); renderDiary(); }
+  });
+  document.getElementById("dayPicker").addEventListener("change", (e)=>{
+    const v = e.target.value;
+    if(!v) return;
+    if(!isWithinRange(v)){
+      alert("That date is outside your 30-day diary period ("+formatDateNice(state.startDate)+" to "+formatDateNice(addDays(state.startDate,29))+"). Please choose a date within your diary period, or change the start date in Setup.");
+      e.target.value = currentDate;
+      return;
+    }
+    currentDate = v;
+    renderDiary();
+  });
+}
+
+function wireQuickActions(){
+  document.getElementById("addFluidBtn").addEventListener("click", ()=>openFluidModal());
+  document.getElementById("addUrineBtn").addEventListener("click", ()=>openBladderModal({emphasize:"urine"}));
+  document.getElementById("addLeakBtn").addEventListener("click", ()=>openBladderModal({emphasize:"codes"}));
+  document.getElementById("addMedBtn").addEventListener("click", ()=>openMedModal());
+}
+
+/* ============================ RENDER: DIARY ============================ */
+function renderAll(){
+  renderDiary();
+}
+
+function renderDiary(){
+  document.getElementById("dayPicker").value = currentDate;
+  const idx = dayIndexOf(currentDate);
+  document.getElementById("dayTitleBig").textContent = "Day "+idx+" of 30";
+  document.getElementById("dayTitleSmall").textContent = formatDateNice(currentDate);
+  document.getElementById("prevDay").disabled = idx<=1;
+  document.getElementById("nextDay").disabled = idx>=30;
+
+  const dayEntries = state.entries.filter(e=>e.date===currentDate).sort((a,b)=> a.time.localeCompare(b.time));
+  const tbody = document.getElementById("diaryTbody");
+  const empty = document.getElementById("diaryEmpty");
+  tbody.innerHTML = "";
+  if(dayEntries.length===0){
+    empty.style.display = "block";
+  } else {
+    empty.style.display = "none";
+    dayEntries.forEach(en=>{
+      tbody.appendChild(renderRow(en));
+    });
+  }
+  renderDailySummary(dayEntries);
+}
+
+function renderRow(en){
+  const tr = document.createElement("tr");
+  let rowClass = "";
+  let eventTag = "";
+  let fluidCol="", amountCol="", urineCol="", codesCol="", medCol="";
+
+  if(en.kind==="fluid"){
+    rowClass = "row-fluid";
+    eventTag = `<span class="tag fluid">💧 Fluid</span>`;
+    fluidCol = en.fluidType==="Other" ? escapeHtml(en.fluidOther||"Other") : en.fluidType;
+    amountCol = en.amountMl+" ml";
+  } else if(en.kind==="bladder"){
+    const hasW = en.codes && en.codes.includes("W");
+    const hasU = en.codes && en.codes.includes("U");
+    rowClass = "row-bladder" + (hasW?" has-leak":(hasU?" has-urgent-only":""));
+    eventTag = hasW ? `<span class="tag leak">⚠️ Leakage</span>` : (hasU ? `<span class="tag urgent">⏱ Urgency</span>` : `<span class="tag urine">🚻 Urination</span>`);
+    urineCol = urineVolumeLabel(en);
+    codesCol = (en.codes&&en.codes.length) ? en.codes.map(c=>`<span class="code-pill" title="${codeMeaning(c)}">${c}</span>`).join("") : `<span class="code-pill">None</span>`;
+    if(hasW && en.leakage){
+      codesCol += `<div class="hint">${en.leakage.amount?escapeHtml(en.leakage.amount):""}${en.leakage.activity?(" · "+escapeHtml(en.leakage.activity==="Other"?(en.leakage.activityOther||"Other"):en.leakage.activity)):""}${en.leakage.padChanged?(" · Pad changed: "+en.leakage.padChanged):""}</div>`;
+    }
+    if(hasU && en.urgency){
+      codesCol += `<div class="hint">${en.urgency.rating?("Urgency "+en.urgency.rating+"/5"):""}${en.urgency.delay?(" · Delay: "+escapeHtml(en.urgency.delay)):""}</div>`;
+    }
+  } else if(en.kind==="medication"){
+    rowClass = "row-medication";
+    eventTag = `<span class="tag med">💊 Medication</span>`;
+    medCol = escapeHtml(en.name)+" — "+escapeHtml(en.dosage||"")+" "+escapeHtml(en.unit||"")+(en.reason?(" ("+escapeHtml(en.reason)+")"):"");
+  }
+
+  tr.className = rowClass;
+  tr.innerHTML = `
+    <td>${timeLabel(en.time)}</td>
+    <td>${eventTag}${en.sample?' <span class="hint">(sample)</span>':''}</td>
+    <td>${fluidCol}</td>
+    <td>${amountCol}</td>
+    <td>${urineCol}</td>
+    <td>${codesCol}</td>
+    <td>${medCol}</td>
+    <td>${escapeHtml(en.notes||"")}</td>
+    <td class="no-print"><button class="btn btn-sm btn-outline" data-edit="${en.id}">Edit</button></td>
+    <td class="no-print"><button class="btn btn-sm btn-danger" data-del="${en.id}">Delete</button></td>
+  `;
+  tr.querySelector("[data-edit]").addEventListener("click", ()=>editEntry(en));
+  tr.querySelector("[data-del]").addEventListener("click", ()=>deleteEntry(en));
+  return tr;
+}
+
+function urineVolumeLabel(en){
+  if(!en.volumeOption) return "—";
+  if(en.volumeOption==="notmeasured") return "Not measured";
+  if(en.volumeOption==="gt300") return ">300 ml"+(en.volumeActual?(" ("+en.volumeActual+" ml)"):"");
+  return en.volumeOption+" ml";
+}
+function codeMeaning(c){
+  const f = CODES.find(x=>x.v===c); return f?f.label:c;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function editEntry(en){
+  if(en.kind==="fluid") openFluidModal(en);
+  else if(en.kind==="bladder") openBladderModal({}, en);
+  else if(en.kind==="medication") openMedModal(en);
+}
+function deleteEntry(en){
+  if(confirm("Delete this "+en.kind+" entry at "+timeLabel(en.time)+"? This cannot be undone.")){
+    state.entries = state.entries.filter(x=>x.id!==en.id);
+    saveState();
+    renderDiary();
+  }
+}
+
+/* ============================ DAILY SUMMARY ============================ */
+function computeUrineMl(en){
+  if(en.volumeOption==="notmeasured" || !en.volumeOption) return 0;
+  if(en.volumeOption==="gt300") return en.volumeActual ? Number(en.volumeActual) : 300;
+  return Number(en.volumeOption);
+}
+function isNightTime(timeStr){
+  // between bedtime and wake time (handles overnight wrap)
+  const bt = state.bedtime, wt = state.wakeTime;
+  if(bt <= wt){ return timeStr>=bt && timeStr<wt; }
+  return timeStr>=bt || timeStr<wt;
+}
+
+function renderDailySummary(dayEntries){
+  const fluids = dayEntries.filter(e=>e.kind==="fluid");
+  const bladders = dayEntries.filter(e=>e.kind==="bladder");
+  const meds = dayEntries.filter(e=>e.kind==="medication");
+
+  const totalFluid = fluids.reduce((s,e)=>s+Number(e.amountMl||0),0);
+  const totalUrine = bladders.reduce((s,e)=>s+computeUrineMl(e),0);
+  const leakCount = bladders.filter(e=>e.codes&&e.codes.includes("W")).length;
+  const urgentCount = bladders.filter(e=>e.codes&&e.codes.includes("U")).length;
+  const padChanges = bladders.filter(e=>e.leakage&&e.leakage.padChanged==="Yes").length;
+  const urineEvents = bladders.filter(e=>e.volumeOption); // events that represent an actual void
+  const times = urineEvents.map(e=>e.time).sort();
+  const largest = bladders.reduce((m,e)=>Math.max(m, computeUrineMl(e)),0);
+  const dayCount = bladders.filter(e=>e.volumeOption && !isNightTime(e.time)).length;
+  const nightCount = bladders.filter(e=>e.volumeOption && isNightTime(e.time)).length;
+
+  const stats = [
+    ["Total fluid consumed", totalFluid+" ml"],
+    ["Total urine volume passed", totalUrine+" ml"],
+    ["Number of drinks", fluids.length],
+    ["Number of urination events", urineEvents.length],
+    ["Leakage / wetness incidents", leakCount],
+    ["Strong urgency incidents", urgentCount],
+    ["Pad changes", padChanges],
+    ["Medication doses", meds.length],
+    ["First urination time", times.length?timeLabel(times[0]):"—"],
+    ["Last urination time", times.length?timeLabel(times[times.length-1]):"—"],
+    ["Largest urine volume", largest?largest+" ml":"—"],
+    ["Daytime urination frequency", dayCount],
+    ["Night-time urination frequency", nightCount],
+  ];
+  const grid = document.getElementById("dailySummary");
+  grid.innerHTML = stats.map(([lbl,val])=>`<div class="stat"><div class="val">${val}</div><div class="lbl">${lbl}</div></div>`).join("");
+}
+
+/* ============================ MODALS ============================ */
+function openModal(html, onMount){
+  const root = document.getElementById("modalRoot");
+  root.innerHTML = `<div class="modal-overlay" id="modalOverlay"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  document.getElementById("modalOverlay").addEventListener("click", (e)=>{ if(e.target.id==="modalOverlay") closeModal(); });
+  if(onMount) onMount();
+}
+function closeModal(){ document.getElementById("modalRoot").innerHTML = ""; }
+
+/* ---- Fluid modal ---- */
+function openFluidModal(existing){
+  const isEdit = !!existing;
+  const en = existing || {id:null, date:currentDate, time:nearestQuarterHour(), fluidType:"Water", fluidOther:"", amountMl:200, notes:""};
+  const html = `
+    <button class="modal-close" id="mClose" aria-label="Close">✕</button>
+    <h2>💧 ${isEdit?"Edit":"Add"} drink</h2>
+    <div class="form-grid">
+      <div class="field"><label class="required">Date</label><input type="date" id="fDate" value="${en.date}"></div>
+      <div class="field"><label class="required">Time</label><select id="fTime"></select></div>
+      <div class="field"><label class="required">Fluid type</label>
+        <select id="fType">${FLUID_TYPES.map(t=>`<option value="${t}" ${t===en.fluidType?"selected":""}>${t}</option>`).join("")}</select>
+      </div>
+      <div class="field" id="fOtherWrap" style="display:${en.fluidType==="Other"?"flex":"none"};">
+        <label class="required">Specify fluid</label><input type="text" id="fOther" value="${escapeHtml(en.fluidOther||"")}">
+      </div>
+      <div class="field full">
+        <label class="required">Amount</label>
+        <div class="checkbox-group" id="fAmountChoices">
+          ${FLUID_AMOUNTS.map(a=>`<label><input type="radio" name="fAmountRadio" value="${a}" ${Number(en.amountMl)===a?"checked":""}> ${a} ml</label>`).join("")}
+          <label><input type="radio" name="fAmountRadio" value="other" ${!FLUID_AMOUNTS.includes(Number(en.amountMl))?"checked":""}> Other amount</label>
+        </div>
+      </div>
+      <div class="field" id="fAmountOtherWrap" style="display:${!FLUID_AMOUNTS.includes(Number(en.amountMl))?"flex":"none"};">
+        <label class="required">Enter amount (ml)</label><input type="number" min="1" id="fAmountOther" value="${!FLUID_AMOUNTS.includes(Number(en.amountMl))?en.amountMl:""}">
+      </div>
+      <div class="field full"><label>Notes (optional)</label><textarea id="fNotes">${escapeHtml(en.notes||"")}</textarea></div>
+    </div>
+    <div class="error-text" id="fError" style="display:none;"></div>
+    <div class="modal-actions">
+      ${isEdit?'<button class="btn btn-outline" id="fDuplicate">Duplicate entry</button>':''}
+      <button class="btn btn-outline" id="fCancel">Cancel</button>
+      <button class="btn btn-primary" id="fSave">Save</button>
+    </div>
+  `;
+  openModal(html, ()=>{
+    fillTimeSelect(document.getElementById("fTime"), en.time);
+    document.getElementById("mClose").addEventListener("click", closeModal);
+    document.getElementById("fCancel").addEventListener("click", closeModal);
+    document.getElementById("fType").addEventListener("change", (e)=>{
+      document.getElementById("fOtherWrap").style.display = e.target.value==="Other"?"flex":"none";
+    });
+    document.querySelectorAll('input[name="fAmountRadio"]').forEach(r=>{
+      r.addEventListener("change", ()=>{
+        document.getElementById("fAmountOtherWrap").style.display = (r.value==="other" && r.checked)?"flex":"none";
+      });
+    });
+    if(isEdit){
+      document.getElementById("fDuplicate").addEventListener("click", ()=>{ saveFluid(en, true); });
+    }
+    document.getElementById("fSave").addEventListener("click", ()=> saveFluid(en, false));
+  });
+
+  function saveFluid(base, duplicate){
+    const date = document.getElementById("fDate").value;
+    const time = document.getElementById("fTime").value;
+    const type = document.getElementById("fType").value;
+    const other = document.getElementById("fOther") ? document.getElementById("fOther").value.trim() : "";
+    const radio = document.querySelector('input[name="fAmountRadio"]:checked');
+    let amount = radio ? radio.value : "";
+    if(amount==="other"){ amount = document.getElementById("fAmountOther").value; }
+    const notes = document.getElementById("fNotes").value.trim();
+
+    const err = [];
+    if(!date) err.push("Date is required.");
+    else if(!isWithinRange(date)) err.push("Date must be within your 30-day diary period.");
+    if(!time) err.push("Time is required.");
+    if(type==="Other" && !other) err.push("Please specify the fluid type.");
+    if(!amount || isNaN(Number(amount)) || Number(amount)<=0) err.push("Please enter a valid amount in ml.");
+    if(err.length){ const e=document.getElementById("fError"); e.style.display="block"; e.textContent = err.join(" "); return; }
+
+    const entry = {
+      id: duplicate ? genId() : (base.id || genId()),
+      kind:"fluid", date, time, fluidType:type, fluidOther:other, amountMl:Number(amount), notes,
+      sample: base.sample||false
+    };
+    if(duplicate || !base.id){
+      state.entries.push(entry);
+    } else {
+      const i = state.entries.findIndex(x=>x.id===base.id);
+      state.entries[i] = entry;
+    }
+    saveState();
+    currentDate = date;
+    closeModal();
+    renderDiary();
+  }
+}
+
+/* ---- Bladder (urination / leakage / urgency) modal ---- */
+function openBladderModal(opts, existing){
+  const isEdit = !!existing;
+  const en = existing || {id:null, date:currentDate, time:nearestQuarterHour(), volumeOption:"", volumeActual:"", codes:[], leakage:{amount:"",activity:"",activityOther:"",padChanged:""}, urgency:{rating:"",delay:""}, notes:""};
+  const codes = en.codes||[];
+  const leakage = en.leakage||{};
+  const urgency = en.urgency||{};
+
+  const html = `
+    <button class="modal-close" id="mClose" aria-label="Close">✕</button>
+    <h2>🚻 ${isEdit?"Edit":"Add"} bladder event</h2>
+    <div class="form-grid">
+      <div class="field"><label class="required">Date</label><input type="date" id="bDate" value="${en.date}"></div>
+      <div class="field"><label class="required">Time</label><select id="bTime"></select></div>
+      <div class="field full">
+        <label>Urine volume passed <span class="hint">(leave as "not measured" if this is just a leakage/urgency note without urination)</span></label>
+        <select id="bVolume">
+          <option value="">— Not applicable / no urination —</option>
+          ${URINE_VOLUMES.map(o=>`<option value="${o.v}" ${en.volumeOption===o.v?"selected":""}>${o.label}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field" id="bVolActualWrap" style="display:${en.volumeOption==="gt300"?"flex":"none"};">
+        <label>Actual amount (ml)</label><input type="number" min="1" id="bVolActual" value="${en.volumeActual||""}">
+      </div>
+      <div class="field full">
+        <label>Continence codes <span class="hint">(select any that apply)</span></label>
+        <div class="checkbox-group">
+          ${CODES.map(c=>`<label><input type="checkbox" name="bCode" value="${c.v}" ${codes.includes(c.v)?"checked":""}> ${c.label}</label>`).join("")}
+        </div>
+      </div>
+
+      <div class="field full conditional-block" id="wBlock" style="display:${codes.includes("W")?"block":"none"};">
+        <strong>Leakage details (optional)</strong>
+        <div class="form-grid" style="margin-top:8px;">
+          <div class="field"><label>Leakage amount</label>
+            <select id="wAmount"><option value="">—</option>${LEAK_AMOUNTS.map(a=>`<option value="${a}" ${leakage.amount===a?"selected":""}>${a}</option>`).join("")}</select>
+          </div>
+          <div class="field"><label>What was happening?</label>
+            <select id="wActivity"><option value="">—</option>${LEAK_ACTIVITIES.map(a=>`<option value="${a}" ${leakage.activity===a?"selected":""}>${a}</option>`).join("")}</select>
+          </div>
+          <div class="field" id="wActivityOtherWrap" style="display:${leakage.activity==="Other"?"flex":"none"};">
+            <label>Specify</label><input type="text" id="wActivityOther" value="${escapeHtml(leakage.activityOther||"")}">
+          </div>
+          <div class="field"><label>Was the pad changed?</label>
+            <select id="wPadChanged"><option value="">—</option><option value="Yes" ${leakage.padChanged==="Yes"?"selected":""}>Yes</option><option value="No" ${leakage.padChanged==="No"?"selected":""}>No</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field full conditional-block" id="uBlock" style="display:${codes.includes("U")?"block":"none"};">
+        <strong>Urgency details (optional)</strong>
+        <div class="form-grid" style="margin-top:8px;">
+          <div class="field"><label>Urgency rating</label>
+            <select id="uRating"><option value="">—</option>${URGENCY_RATINGS.map(r=>`<option value="${r.v}" ${urgency.rating===r.v?"selected":""}>${r.label}</option>`).join("")}</select>
+          </div>
+          <div class="field"><label>Could delay urination for</label>
+            <select id="uDelay"><option value="">—</option>${URGENCY_DELAYS.map(d=>`<option value="${d}" ${urgency.delay===d?"selected":""}>${d}</option>`).join("")}</select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field full"><label>Notes (optional)</label><textarea id="bNotes">${escapeHtml(en.notes||"")}</textarea></div>
+    </div>
+    <div class="error-text" id="bError" style="display:none;"></div>
+    <div class="modal-actions">
+      ${isEdit?'<button class="btn btn-outline" id="bDuplicate">Duplicate entry</button>':''}
+      <button class="btn btn-outline" id="bCancel">Cancel</button>
+      <button class="btn btn-primary" id="bSave">Save</button>
+    </div>
+  `;
+  openModal(html, ()=>{
+    fillTimeSelect(document.getElementById("bTime"), en.time);
+    document.getElementById("mClose").addEventListener("click", closeModal);
+    document.getElementById("bCancel").addEventListener("click", closeModal);
+    document.getElementById("bVolume").addEventListener("change",(e)=>{
+      document.getElementById("bVolActualWrap").style.display = e.target.value==="gt300"?"flex":"none";
+    });
+    document.querySelectorAll('input[name="bCode"]').forEach(cb=>{
+      cb.addEventListener("change", ()=>{
+        document.getElementById("wBlock").style.display = document.querySelector('input[name="bCode"][value="W"]').checked?"block":"none";
+        document.getElementById("uBlock").style.display = document.querySelector('input[name="bCode"][value="U"]').checked?"block":"none";
+      });
+    });
+    const wActivitySel = document.getElementById("wActivity");
+    if(wActivitySel){
+      wActivitySel.addEventListener("change",(e)=>{
+        document.getElementById("wActivityOtherWrap").style.display = e.target.value==="Other"?"flex":"none";
+      });
+    }
+    if(isEdit){
+      document.getElementById("bDuplicate").addEventListener("click", ()=> saveBladder(en, true));
+    }
+    document.getElementById("bSave").addEventListener("click", ()=> saveBladder(en, false));
+  });
+
+  function saveBladder(base, duplicate){
+    const date = document.getElementById("bDate").value;
+    const time = document.getElementById("bTime").value;
+    const volumeOption = document.getElementById("bVolume").value;
+    const volumeActual = document.getElementById("bVolActual") ? document.getElementById("bVolActual").value : "";
+    const selectedCodes = Array.from(document.querySelectorAll('input[name="bCode"]:checked')).map(c=>c.value);
+    const notes = document.getElementById("bNotes").value.trim();
+
+    const err=[];
+    if(!date) err.push("Date is required.");
+    else if(!isWithinRange(date)) err.push("Date must be within your 30-day diary period.");
+    if(!time) err.push("Time is required.");
+    if(volumeOption==="gt300" && (!volumeActual || Number(volumeActual)<=300)) err.push("Please enter the actual amount (greater than 300 ml).");
+    if(err.length){ const e=document.getElementById("bError"); e.style.display="block"; e.textContent=err.join(" "); return; }
+
+    let leakageObj = null, urgencyObj = null;
+    if(selectedCodes.includes("W")){
+      leakageObj = {
+        amount: getVal("wAmount"), activity: getVal("wActivity"),
+        activityOther: getVal("wActivityOther"), padChanged: getVal("wPadChanged")
+      };
+    }
+    if(selectedCodes.includes("U")){
+      urgencyObj = { rating:getVal("uRating"), delay:getVal("uDelay") };
+    }
+
+    const entry = {
+      id: duplicate ? genId() : (base.id || genId()),
+      kind:"bladder", date, time,
+      volumeOption, volumeActual: volumeOption==="gt300"?Number(volumeActual):"",
+      codes: selectedCodes, leakage: leakageObj, urgency: urgencyObj, notes,
+      sample: base.sample||false
+    };
+    if(duplicate || !base.id){ state.entries.push(entry); }
+    else { const i = state.entries.findIndex(x=>x.id===base.id); state.entries[i]=entry; }
+    saveState();
+    currentDate = date;
+    closeModal();
+    renderDiary();
+  }
+  function getVal(id){ const el=document.getElementById(id); return el?el.value:""; }
+}
+
+/* ---- Medication modal ---- */
+function openMedModal(existing){
+  const isEdit = !!existing;
+  const en = existing || {id:null, date:currentDate, time:nearestQuarterHour(), name:"", dosage:"", unit:"mg", reason:"", notes:""};
+  const html = `
+    <button class="modal-close" id="mClose" aria-label="Close">✕</button>
+    <h2>💊 ${isEdit?"Edit":"Add"} medication</h2>
+    <div class="form-grid">
+      <div class="field"><label class="required">Date</label><input type="date" id="mDate" value="${en.date}"></div>
+      <div class="field"><label class="required">Time</label><select id="mTime"></select></div>
+      <div class="field full">
+        <label class="required">Medication name</label>
+        <input type="text" id="mName" list="medListOptions" value="${escapeHtml(en.name||"")}" placeholder="Start typing or choose from your saved list">
+        <datalist id="medListOptions">${state.medList.map(m=>`<option value="${escapeHtml(m)}">`).join("")}</datalist>
+      </div>
+      <div class="field"><label class="required">Dosage</label><input type="text" id="mDosage" value="${escapeHtml(en.dosage||"")}" placeholder="e.g. 5"></div>
+      <div class="field"><label class="required">Unit</label>
+        <select id="mUnit">${MED_UNITS.map(u=>`<option value="${u}" ${u===en.unit?"selected":""}>${u}</option>`).join("")}</select>
+      </div>
+      <div class="field full"><label>Reason for taking (optional)</label><input type="text" id="mReason" value="${escapeHtml(en.reason||"")}"></div>
+      <div class="field full"><label>Notes (optional)</label><textarea id="mNotes">${escapeHtml(en.notes||"")}</textarea></div>
+    </div>
+    <div class="error-text" id="mError" style="display:none;"></div>
+    <div class="modal-actions">
+      ${isEdit?'<button class="btn btn-outline" id="mDuplicate">Duplicate entry</button>':''}
+      <button class="btn btn-outline" id="mCancel">Cancel</button>
+      <button class="btn btn-primary" id="mSave">Save</button>
+    </div>
+  `;
+  openModal(html, ()=>{
+    fillTimeSelect(document.getElementById("mTime"), en.time);
+    document.getElementById("mClose").addEventListener("click", closeModal);
+    document.getElementById("mCancel").addEventListener("click", closeModal);
+    if(isEdit) document.getElementById("mDuplicate").addEventListener("click", ()=>saveMed(en,true));
+    document.getElementById("mSave").addEventListener("click", ()=>saveMed(en,false));
+  });
+
+  function saveMed(base, duplicate){
+    const date = document.getElementById("mDate").value;
+    const time = document.getElementById("mTime").value;
+    const name = document.getElementById("mName").value.trim();
+    const dosage = document.getElementById("mDosage").value.trim();
+    const unit = document.getElementById("mUnit").value;
+    const reason = document.getElementById("mReason").value.trim();
+    const notes = document.getElementById("mNotes").value.trim();
+
+    const err=[];
+    if(!date) err.push("Date is required.");
+    else if(!isWithinRange(date)) err.push("Date must be within your 30-day diary period.");
+    if(!time) err.push("Time is required.");
+    if(!name) err.push("Medication name is required.");
+    if(!dosage) err.push("Dosage is required.");
+    if(err.length){ const e=document.getElementById("mError"); e.style.display="block"; e.textContent=err.join(" "); return; }
+
+    if(name && !state.medList.includes(name)){ state.medList.push(name); }
+
+    const entry = {
+      id: duplicate?genId():(base.id||genId()),
+      kind:"medication", date, time, name, dosage, unit, reason, notes,
+      sample: base.sample||false
+    };
+    if(duplicate || !base.id){ state.entries.push(entry); }
+    else { const i=state.entries.findIndex(x=>x.id===base.id); state.entries[i]=entry; }
+    saveState();
+    currentDate = date;
+    closeModal();
+    renderDiary();
+    renderMedListChips();
+  }
+}
+
+function genId(){ return "e"+Date.now()+"_"+Math.random().toString(36).slice(2,8); }
+
+/* ============================ SETTINGS TAB ============================ */
+function wireSettings(){
+  document.getElementById("saveSettingsBtn").addEventListener("click", ()=>{
+    const newStart = document.getElementById("setStartDate").value;
+    if(!newStart){ alert("Please choose a start date."); return; }
+    state.startDate = newStart;
+    state.bedtime = document.getElementById("setBedtime").value;
+    state.wakeTime = document.getElementById("setWaketime").value;
+    saveState();
+    currentDate = state.startDate;
+    alert("Setup saved. Your diary now runs from "+formatDateNice(state.startDate)+" to "+formatDateNice(addDays(state.startDate,29))+".");
+    renderDiary();
+  });
+
+  document.getElementById("addMedListBtn").addEventListener("click", ()=>{
+    const input = document.getElementById("newMedName");
+    const v = input.value.trim();
+    if(!v) return;
+    if(!state.medList.includes(v)) state.medList.push(v);
+    input.value = "";
+    saveState();
+    renderMedListChips();
+  });
+
+  document.getElementById("loadSampleBtn").addEventListener("click", loadSampleData);
+  document.getElementById("removeSampleBtn").addEventListener("click", ()=>{
+    state.entries = state.entries.filter(e=>!e.sample);
+    saveState();
+    renderDiary();
+    alert("Sample entries removed.");
+  });
+
+  document.getElementById("backupBtn").addEventListener("click", ()=>{
+    const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+    downloadBlob(blob, "bladder-diary-backup-"+todaySG()+".json");
+  });
+  document.getElementById("restoreInput").addEventListener("change",(e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const parsed = JSON.parse(reader.result);
+        if(!parsed.entries) throw new Error("Not a valid backup file.");
+        if(confirm("Restoring will replace all current data with the backup file. Continue?")){
+          state = parsed;
+          saveState();
+          document.getElementById("setStartDate").value = state.startDate;
+          fillTimeSelect(document.getElementById("setBedtime"), state.bedtime);
+          fillTimeSelect(document.getElementById("setWaketime"), state.wakeTime);
+          currentDate = state.startDate;
+          renderDiary();
+          renderMedListChips();
+          alert("Backup restored successfully.");
+        }
+      }catch(err){
+        alert("Sorry, this file couldn't be read as a valid backup: "+err.message);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("clearAllBtn").addEventListener("click", ()=>{
+    if(confirm("This will permanently delete ALL diary entries and cannot be undone. Are you sure?")){
+      const check = prompt('Type "DELETE" (in capitals) to confirm you want to erase all data.');
+      if(check==="DELETE"){
+        state = defaultState();
+        saveState();
+        document.getElementById("setStartDate").value = state.startDate;
+        fillTimeSelect(document.getElementById("setBedtime"), state.bedtime);
+        fillTimeSelect(document.getElementById("setWaketime"), state.wakeTime);
+        currentDate = state.startDate;
+        renderDiary();
+        renderMedListChips();
+        alert("All data has been cleared.");
+      } else {
+        alert("Data was not deleted — confirmation text did not match.");
+      }
+    }
+  });
+
+  renderMedListChips();
+}
+
+function renderMedListChips(){
+  const wrap = document.getElementById("medListChips");
+  if(state.medList.length===0){ wrap.innerHTML = '<span class="hint">No saved medications yet.</span>'; return; }
+  wrap.innerHTML = state.medList.map(m=>`<span class="tag med">${escapeHtml(m)} <button class="btn-sm" style="border:none;background:none;cursor:pointer;color:var(--med-ink);" data-rm="${escapeHtml(m)}">✕</button></span>`).join("");
+  wrap.querySelectorAll("[data-rm]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      state.medList = state.medList.filter(m=>m!==btn.dataset.rm);
+      saveState();
+      renderMedListChips();
+    });
+  });
+}
+
+function loadSampleData(){
+  const d = currentDate;
+  const sample = [
+    {kind:"fluid", date:d, time:"07:00", fluidType:"Water", fluidOther:"", amountMl:250, notes:"With breakfast"},
+    {kind:"fluid", date:d, time:"08:15", fluidType:"Coffee", fluidOther:"", amountMl:200, notes:""},
+    {kind:"bladder", date:d, time:"07:30", volumeOption:"250", volumeActual:"", codes:[], leakage:null, urgency:null, notes:""},
+    {kind:"bladder", date:d, time:"10:45", volumeOption:"150", volumeActual:"", codes:["U"], leakage:null, urgency:{rating:"3",delay:"1–5 minutes"}, notes:"Felt sudden urge at desk"},
+    {kind:"fluid", date:d, time:"12:30", fluidType:"Soup", fluidOther:"", amountMl:300, notes:"Lunch"},
+    {kind:"bladder", date:d, time:"14:00", volumeOption:"200", volumeActual:"", codes:["P","W"], leakage:{amount:"Small",activity:"Coughing",activityOther:"",padChanged:"Yes"}, urgency:null, notes:""},
+    {kind:"medication", date:d, time:"09:00", name:"Oxybutynin", dosage:"5", unit:"mg", reason:"Overactive bladder", notes:""},
+    {kind:"fluid", date:d, time:"19:00", fluidType:"Tea", fluidOther:"", amountMl:150, notes:""},
+    {kind:"bladder", date:d, time:"23:30", volumeOption:"100", volumeActual:"", codes:["P"], leakage:null, urgency:null, notes:"Night void"},
+  ];
+  sample.forEach(s=>{ s.id = genId(); s.sample = true; state.entries.push(s); });
+  if(!state.medList.includes("Oxybutynin")) state.medList.push("Oxybutynin");
+  saveState();
+  currentDate = d;
+  renderDiary();
+  renderMedListChips();
+  alert("Sample day loaded on "+formatDateNice(d)+". Use 'Remove sample data' in Setup to clear it.");
+}
+
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+}
+
+/* ============================ DASHBOARD ============================ */
+function allDays(){
+  const days = [];
+  for(let i=1;i<=30;i++) days.push(dateForDayIndex(i));
+  return days;
+}
+
+function computeDayStats(date){
+  const dayEntries = state.entries.filter(e=>e.date===date);
+  const fluids = dayEntries.filter(e=>e.kind==="fluid");
+  const bladders = dayEntries.filter(e=>e.kind==="bladder");
+  const meds = dayEntries.filter(e=>e.kind==="medication");
+  const totalFluid = fluids.reduce((s,e)=>s+Number(e.amountMl||0),0);
+  const totalUrine = bladders.reduce((s,e)=>s+computeUrineMl(e),0);
+  const leakCount = bladders.filter(e=>e.codes&&e.codes.includes("W")).length;
+  const urgentCount = bladders.filter(e=>e.codes&&e.codes.includes("U")).length;
+  const padChanges = bladders.filter(e=>e.leakage&&e.leakage.padChanged==="Yes").length;
+  const dayVoids = bladders.filter(e=>e.volumeOption && !isNightTime(e.time)).length;
+  const nightVoids = bladders.filter(e=>e.volumeOption && isNightTime(e.time)).length;
+  return {date, totalFluid, totalUrine, leakCount, urgentCount, padChanges, dayVoids, nightVoids, medCount:meds.length};
+}
+
+function renderDashboard(){
+  const filter = document.getElementById("filterEventType").value;
+  document.getElementById("filterEventType").onchange = renderDashboard;
+
+  const days = allDays();
+  const stats = days.map(computeDayStats);
+
+  // 30-day summary
+  const sum = (arr)=>arr.reduce((a,b)=>a+b,0);
+  const totalFluid = sum(stats.map(s=>s.totalFluid));
+  const totalUrine = sum(stats.map(s=>s.totalUrine));
+  const totalLeak = sum(stats.map(s=>s.leakCount));
+  const totalUrgent = sum(stats.map(s=>s.urgentCount));
+  const totalPad = sum(stats.map(s=>s.padChanges));
+  const totalNight = sum(stats.map(s=>s.nightVoids));
+  const totalDay = sum(stats.map(s=>s.dayVoids));
+  const totalMed = sum(stats.map(s=>s.medCount));
+  const daysLogged = stats.filter(s=>s.totalFluid||s.totalUrine||s.leakCount||s.urgentCount||s.medCount).length;
+
+  const summaryEl = document.getElementById("thirtyDaySummary");
+  const rows = [
+    ["Days with entries logged", daysLogged+" / 30"],
+    ["Average daily fluid intake", daysLogged?Math.round(totalFluid/daysLogged)+" ml":"—"],
+    ["Average daily urine output", daysLogged?Math.round(totalUrine/daysLogged)+" ml":"—"],
+    ["Total urination events", totalDay+totalNight],
+    ["Total leakage incidents", totalLeak],
+    ["Total urgency incidents", totalUrgent],
+    ["Total pad changes", totalPad],
+    ["Total daytime voids", totalDay],
+    ["Total night-time voids", totalNight],
+    ["Total medication doses", totalMed],
+  ];
+  summaryEl.innerHTML = rows.map(([l,v])=>`<div class="stat"><div class="val">${v}</div><div class="lbl">${l}</div></div>`).join("");
+
+  const showFluid = filter==="all"||filter==="fluid";
+  const showUrine = filter==="all"||filter==="urine";
+  const showLeak = filter==="all"||filter==="leak";
+  const showUrgent = filter==="all"||filter==="urgent";
+  const showMed = filter==="all"||filter==="med";
+
+  document.getElementById("chartFluid").parentElement.style.display = showFluid?"block":"none";
+  document.getElementById("chartUrine").parentElement.style.display = showUrine?"block":"none";
+  document.getElementById("chartFrequency").parentElement.style.display = showUrine?"block":"none";
+  document.getElementById("chartLeakUrgent").parentElement.style.display = (showLeak||showUrgent)?"block":"none";
+  document.getElementById("chartPad").parentElement.style.display = showLeak?"block":"none";
+  document.getElementById("chartMed").parentElement.style.display = showMed?"block":"none";
+
+  const labels = stats.map((s,i)=>String(i+1));
+  if(showFluid) drawBarChart("chartFluid", labels, [{data:stats.map(s=>s.totalFluid), color:"#1976D2"}]);
+  if(showUrine) drawBarChart("chartUrine", labels, [{data:stats.map(s=>s.totalUrine), color:"#B8860B"}]);
+  if(showUrine) drawBarChart("chartFrequency", labels, [{data:stats.map(s=>s.dayVoids), color:"#F5D66B"},{data:stats.map(s=>s.nightVoids), color:"#8D6E00"}], true);
+  if(showLeak||showUrgent) drawBarChart("chartLeakUrgent", labels, [{data:stats.map(s=>showLeak?s.leakCount:0), color:"#C2185B"},{data:stats.map(s=>showUrgent?s.urgentCount:0), color:"#EF6C00"}], true);
+  if(showLeak) drawBarChart("chartPad", labels, [{data:stats.map(s=>s.padChanges), color:"#9E1B4D"}]);
+  if(showMed) drawBarChart("chartMed", labels, [{data:stats.map(s=>s.medCount), color:"#2E7D32"}]);
+}
+
+function drawBarChart(canvasId, labels, series, stacked){
+  const canvas = document.getElementById(canvasId);
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(rect.width, 300), h = 180;
+  canvas.width = w*dpr; canvas.height = h*dpr;
+  canvas.style.height = h+"px";
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const padL = 34, padB = 20, padT = 8, padR = 8;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const n = labels.length;
+  const barSlot = plotW / n;
+
+  let maxVal = 1;
+  for(let i=0;i<n;i++){
+    let total = stacked ? series.reduce((s,ser)=>s+(ser.data[i]||0),0) : Math.max(...series.map(ser=>ser.data[i]||0));
+    if(total>maxVal) maxVal = total;
+  }
+  maxVal = Math.ceil(maxVal*1.15) || 1;
+
+  // gridlines
+  ctx.strokeStyle = "#E5EEED"; ctx.fillStyle = "#7a8f92"; ctx.font = "10px sans-serif";
+  const gridLines = 4;
+  for(let g=0; g<=gridLines; g++){
+    const y = padT + plotH - (plotH*g/gridLines);
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(w-padR,y); ctx.stroke();
+    const val = Math.round(maxVal*g/gridLines);
+    ctx.fillText(String(val), 2, y+3);
+  }
+
+  // bars
+  for(let i=0;i<n;i++){
+    const x = padL + i*barSlot;
+    const bw = Math.max(barSlot*0.55, 2);
+    let yBase = padT + plotH;
+    if(stacked){
+      series.forEach(ser=>{
+        const val = ser.data[i]||0;
+        const bh = plotH * (val/maxVal);
+        ctx.fillStyle = ser.color;
+        ctx.fillRect(x + (barSlot-bw)/2, yBase-bh, bw, bh);
+        yBase -= bh;
+      });
+    } else {
+      const groupW = bw/series.length;
+      series.forEach((ser,si)=>{
+        const val = ser.data[i]||0;
+        const bh = plotH*(val/maxVal);
+        ctx.fillStyle = ser.color;
+        ctx.fillRect(x+(barSlot-bw)/2+si*groupW, padT+plotH-bh, Math.max(groupW-1,1), bh);
+      });
+    }
+    // x labels every ~5 days to avoid clutter
+    if(n<=30 && (i%5===0 || i===n-1)){
+      ctx.fillStyle = "#7a8f92";
+      ctx.fillText(labels[i], x+barSlot/2-6, h-4);
+    }
+  }
+}
+
+/* ============================ EXPORT (CSV) ============================ */
+function wireExport(){
+  document.getElementById("exportCsvAll").addEventListener("click", ()=>exportCsv(false));
+  document.getElementById("exportCsvDay").addEventListener("click", ()=>exportCsv(true));
+  document.getElementById("printReportBtn").addEventListener("click", openPrintReport);
+}
+
+function csvEscape(v){
+  if(v===undefined||v===null) return "";
+  const s = String(v);
+  if(/[",\n]/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+
+function exportCsv(onlyCurrentDay){
+  const header = ["Day #","Date","Time","Event Type","Fluid Type","Fluid Amount (ml)","Urine Volume","Codes","Leakage Amount","Leakage Activity","Pad Changed","Urgency Rating","Urgency Delay","Medication Name","Dosage","Unit","Reason","Notes"];
+  let rows = [header];
+  const entries = state.entries
+    .filter(e=> onlyCurrentDay ? e.date===currentDate : isWithinRange(e.date))
+    .sort((a,b)=> a.date===b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date));
+
+  entries.forEach(en=>{
+    const dayNum = dayIndexOf(en.date);
+    let row = [dayNum, en.date, timeLabel(en.time), en.kind, "","","","","","","","","","","","","",""];
+    if(en.kind==="fluid"){
+      row[4] = en.fluidType==="Other"?en.fluidOther:en.fluidType;
+      row[5] = en.amountMl;
+      row[17] = en.notes||"";
+    } else if(en.kind==="bladder"){
+      row[6] = urineVolumeLabel(en);
+      row[7] = (en.codes||[]).join("+")||"None";
+      if(en.leakage){ row[8]=en.leakage.amount||""; row[9]=(en.leakage.activity==="Other"?en.leakage.activityOther:en.leakage.activity)||""; row[10]=en.leakage.padChanged||""; }
+      if(en.urgency){ row[11]=en.urgency.rating||""; row[12]=en.urgency.delay||""; }
+      row[17] = en.notes||"";
+    } else if(en.kind==="medication"){
+      row[13]=en.name; row[14]=en.dosage; row[15]=en.unit; row[16]=en.reason||"";
+      row[17] = en.notes||"";
+    }
+    rows.push(row);
+  });
+
+  rows.push([]);
+  rows.push(["Code key:"]);
+  rows.push(["P","Pad was in use"]);
+  rows.push(["W","Wetness or urinary incontinence / leakage occurred"]);
+  rows.push(["U","Strong sensation of urinary urgency"]);
+
+  const csv = rows.map(r=>r.map(csvEscape).join(",")).join("\r\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  downloadBlob(blob, onlyCurrentDay ? ("bladder-diary-"+currentDate+".csv") : "bladder-diary-30day.csv");
+}
+
+/* ============================ PRINT REPORT ============================ */
+function openPrintReport(){
+  const days = allDays();
+  let html = `<div class="card"><h1>30-Day Bladder Continence Diary — Clinical Report</h1>
+    <p>Diary period: ${formatDateNice(state.startDate)} to ${formatDateNice(addDays(state.startDate,29))}</p>
+    <p><strong>Code key:</strong> P = Pad was in use &nbsp;|&nbsp; W = Wetness or urinary incontinence/leakage occurred &nbsp;|&nbsp; U = Strong sensation of urinary urgency</p>
+    <p style="font-size:0.85rem;">This report is a personal tracking tool and is not a substitute for professional medical advice, diagnosis, or treatment.</p>
+  </div>`;
+
+  // 30-day summary
+  const stats = days.map(computeDayStats);
+  const sum = arr=>arr.reduce((a,b)=>a+b,0);
+  html += `<div class="card"><h2>30-Day Summary</h2>
+    <table class="diary"><tbody>
+    <tr><td>Total fluid intake</td><td>${sum(stats.map(s=>s.totalFluid))} ml</td></tr>
+    <tr><td>Total urine output</td><td>${sum(stats.map(s=>s.totalUrine))} ml</td></tr>
+    <tr><td>Total leakage incidents</td><td>${sum(stats.map(s=>s.leakCount))}</td></tr>
+    <tr><td>Total urgency incidents</td><td>${sum(stats.map(s=>s.urgentCount))}</td></tr>
+    <tr><td>Total pad changes</td><td>${sum(stats.map(s=>s.padChanges))}</td></tr>
+    <tr><td>Total daytime voids</td><td>${sum(stats.map(s=>s.dayVoids))}</td></tr>
+    <tr><td>Total night-time voids</td><td>${sum(stats.map(s=>s.nightVoids))}</td></tr>
+    <tr><td>Total medication doses</td><td>${sum(stats.map(s=>s.medCount))}</td></tr>
+    </tbody></table></div>`;
+
+  days.forEach((d,i)=>{
+    const dayEntries = state.entries.filter(e=>e.date===d).sort((a,b)=>a.time.localeCompare(b.time));
+    if(dayEntries.length===0) return;
+    const s = stats[i];
+    html += `<div class="card"><h2>Day ${i+1} — ${formatDateNice(d)}</h2>
+      <table class="diary"><thead><tr><th>Time</th><th>Event</th><th>Fluid</th><th>Amount</th><th>Urine vol.</th><th>Codes</th><th>Medication</th><th>Notes</th></tr></thead><tbody>`;
+    dayEntries.forEach(en=>{
+      let fluidCol="",amountCol="",urineCol="",codesCol="",medCol="",eventCol="";
+      if(en.kind==="fluid"){ eventCol="Fluid"; fluidCol=en.fluidType==="Other"?en.fluidOther:en.fluidType; amountCol=en.amountMl+" ml"; }
+      else if(en.kind==="bladder"){ eventCol="Bladder"; urineCol=urineVolumeLabel(en); codesCol=(en.codes&&en.codes.length)?en.codes.join(", "):"None"; }
+      else if(en.kind==="medication"){ eventCol="Medication"; medCol=en.name+" — "+en.dosage+" "+en.unit; }
+      html += `<tr><td>${timeLabel(en.time)}</td><td>${eventCol}</td><td>${fluidCol}</td><td>${amountCol}</td><td>${urineCol}</td><td>${codesCol}</td><td>${medCol}</td><td>${escapeHtml(en.notes||"")}</td></tr>`;
+    });
+    html += `</tbody></table>
+      <p><strong>Day totals:</strong> Fluid ${s.totalFluid} ml · Urine ${s.totalUrine} ml · Leakage ${s.leakCount} · Urgency ${s.urgentCount} · Pad changes ${s.padChanges} · Day voids ${s.dayVoids} · Night voids ${s.nightVoids} · Medication doses ${s.medCount}</p>
+      </div>`;
+  });
+
+  document.getElementById("printReport").innerHTML = html;
+  window.print();
+}
+
+})();
+</script>
+</body>
+</html>
